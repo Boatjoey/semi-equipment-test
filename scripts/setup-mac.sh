@@ -12,9 +12,9 @@ miss() { printf "  \033[31m✘\033[0m %s\n" "$1"; }
 
 echo "== 1. 工具检查 =="
 check() { # 名称 命令 brew-cask
-  if command -v "$2" >/dev/null 2>&1; then ok "$1：$($2 --version 2>/dev/null | head -1)"
+  if command -v "$2" >/dev/null 2>&1; then ok "${1}：$($2 --version 2>/dev/null | head -1)"
   else
-    miss "$1 未安装"
+    miss "${1} 未安装"
     if [ $INSTALL -eq 1 ] && command -v brew >/dev/null 2>&1; then brew install --cask "$3"; fi
   fi
 }
@@ -27,9 +27,9 @@ check "Docker"   docker docker
 if command -v code >/dev/null 2>&1; then
   echo "== 2. VS Code 扩展 =="
   for ext in ms-dotnettools.csdevkit ms-azuretools.vscode-docker; do
-    if code --list-extensions | grep -qi "^$ext$"; then ok "$ext"
+    if code --list-extensions | grep -qi "^$ext$"; then ok "${ext}"
     elif [ $INSTALL -eq 1 ]; then code --install-extension "$ext"
-    else miss "$ext（加 --install 自动安装）"; fi
+    else miss "${ext}（加 --install 自动安装）"; fi
   done
 fi
 
