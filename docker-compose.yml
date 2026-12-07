@@ -1,0 +1,14 @@
+# 禅道开源版（缺陷管理）。启动：docker compose up -d ，访问 http://localhost:8080
+services:
+  zentao:
+    image: easysoft/zentao:latest
+    container_name: zentao
+    # Apple 芯片：镜像若无 arm64 版本，由 Docker Desktop 通过 Rosetta 转译运行
+    platform: linux/amd64
+    ports:
+      - "8080:80"
+    environment:
+      - MYSQL_INTERNAL=true   # 使用镜像内置 MySQL
+    volumes:
+      - ./zentao-data:/data   # 所有持久化数据都在 /data
+    restart: unless-stopped
