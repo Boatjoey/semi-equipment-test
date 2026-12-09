@@ -27,7 +27,7 @@ public sealed class AlarmManager
 
     public Alarm Raise(AlarmCode code, string message)
     {
-        var existing = _active.FirstOrDefault(a => a.Code == code && !a.Acknowledged && a.OccurrenceCount == 0);
+        var existing = _active.FirstOrDefault(a => a.Code == code);
         if (existing is not null)
         {
             existing.OccurrenceCount++;

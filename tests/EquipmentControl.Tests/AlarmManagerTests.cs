@@ -82,11 +82,13 @@ public class AlarmManagerTests
     [Test]
     public void ALM13_SameAlarmRaisedTwice_SingleRecordWithCountTwo()
     {
-        _alarms.CheckTemperature(220, 200);
-        _alarms.CheckTemperature(225, 200);
+        var first = _alarms.CheckTemperature(220, 200);
+        var repeated = _alarms.CheckTemperature(225, 200);
 
         Assert.That(_alarms.ActiveAlarms.Count, Is.EqualTo(1));
         Assert.That(_alarms.ActiveAlarms[0].OccurrenceCount, Is.EqualTo(2));
+        Assert.That(repeated, Is.SameAs(first));
+        Assert.That(repeated!.Message, Does.Contain("225"));
     }
 
     [Test]
@@ -99,6 +101,27 @@ public class AlarmManagerTests
 
         Assert.That(_alarms.ActiveAlarms.Count, Is.EqualTo(1));
         Assert.That(_alarms.ActiveAlarms[0].Acknowledged, Is.False);
+        Assert.That(_alarms.ActiveAlarms[0].OccurrenceCount, Is.EqualTo(2));
+        Assert.That(_alarms.Clear(AlarmCode.PressureAbnormal), Is.False);
+        Assert.That(_alarms.Acknowledge(AlarmCode.PressureAbnormal), Is.True);
+        Assert.That(_alarms.Clear(AlarmCode.PressureAbnormal), Is.True);
+        Assert.That(_alarms.ActiveAlarms, Is.Empty);
+    }
+
+    [Test]
+    public void ALM22_ClearedAlarmRaisedAgain_StartsNewLifecycle()
+    {
+        var first = _alarms.Raise(AlarmCode.PressureAbnormal, "第一次");
+        _alarms.Acknowledge(AlarmCode.PressureAbnormal);
+        _alarms.Clear(AlarmCode.PressureAbnormal);
+
+        var next = _alarms.Raise(AlarmCode.PressureAbnormal, "再次发生");
+
+        Assert.That(next, Is.Not.SameAs(first));
+        Assert.That(next.OccurrenceCount, Is.EqualTo(1));
+        Assert.That(next.Acknowledged, Is.False);
+        Assert.That(_alarms.ActiveAlarms, Is.EqualTo(new[] { next }));
+        Assert.That(_alarms.Clear(AlarmCode.PressureAbnormal), Is.False);
     }
 
     [Test]
