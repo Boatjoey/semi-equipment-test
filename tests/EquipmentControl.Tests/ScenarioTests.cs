@@ -135,4 +135,30 @@ public class ScenarioTests : MachineFixture
         Machine.Reset();
         Assert.That(Machine.State, Is.EqualTo(EquipmentState.Idle));
     }
+
+    [Test]
+    public void SCN10_AlarmRecovery_NewBatchRestartsTimer()
+    {
+        ArriveAt(EquipmentState.Processing);
+        Machine.Tick(10);
+        Machine.SetDoor(false);
+        AcknowledgeAndClear(AlarmCode.DoorOpenDuringProcess);
+        Machine.SetDoor(true);
+        Machine.Reset();
+        Machine.Tick(30);
+
+        Assert.That(Machine.IsTimerRunning, Is.False);
+        Assert.That(Machine.ElapsedSeconds, Is.EqualTo(10));
+        Assert.Throws<InvalidStateTransitionException>(() => Machine.Start());
+
+        Machine.LoadRecipe(ValidRecipe(processTime: 20));
+        Machine.Start();
+        Assert.That(Machine.ElapsedSeconds, Is.Zero);
+        Assert.That(Machine.IsTimerRunning, Is.True);
+        Machine.Tick(20);
+        Assert.That(Machine.State, Is.EqualTo(EquipmentState.Idle));
+        Assert.That(Machine.IsTimerRunning, Is.False);
+        Assert.That(Machine.CurrentRecipe, Is.Null);
+        Assert.That(Alarms.ActiveAlarms, Is.Empty);
+    }
 }

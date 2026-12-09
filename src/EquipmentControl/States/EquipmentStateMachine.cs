@@ -140,6 +140,7 @@ public sealed class EquipmentStateMachine
 
         var from = State;
         State = EquipmentState.Alarm;
+        _timerRunning = false;
         StateChanged?.Invoke(from, State, Trigger.CriticalAlarm);
     }
 
