@@ -16,7 +16,6 @@ public sealed class EquipmentStateMachine
         [(EquipmentState.Ready, Trigger.Start)] = EquipmentState.Processing,
         [(EquipmentState.Processing, Trigger.Pause)] = EquipmentState.Paused,
         [(EquipmentState.Paused, Trigger.Resume)] = EquipmentState.Processing,
-        [(EquipmentState.Paused, Trigger.LoadRecipe)] = EquipmentState.Ready,
         [(EquipmentState.Processing, Trigger.Complete)] = EquipmentState.Idle,
         [(EquipmentState.Processing, Trigger.Abort)] = EquipmentState.Ready,
         [(EquipmentState.Alarm, Trigger.Reset)] = EquipmentState.Idle,
