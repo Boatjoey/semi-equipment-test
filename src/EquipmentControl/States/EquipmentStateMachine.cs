@@ -100,6 +100,8 @@ public sealed class EquipmentStateMachine
 
     public void Reset()
     {
+        EnsureAllowed(Trigger.Reset);
+        if (_alarms.HasActiveCritical) Reject(Trigger.Reset, "仍有未清除的 Critical 报警");
         Move(Trigger.Reset);
     }
 

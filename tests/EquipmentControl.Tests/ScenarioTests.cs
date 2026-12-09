@@ -115,4 +115,24 @@ public class ScenarioTests : MachineFixture
 
         Assert.That(Machine.State, Is.EqualTo(EquipmentState.Processing));
     }
+
+    [Test]
+    public void SCN09_MultipleCriticalAlarms_ResetRequiresAllCleared()
+    {
+        ArriveAt(EquipmentState.Processing);
+        Machine.SetDoor(false);
+        Alarms.CheckTemperature(215, 200);
+        AcknowledgeAndClear(AlarmCode.DoorOpenDuringProcess);
+        Machine.SetDoor(true);
+
+        var recipe = Machine.CurrentRecipe;
+        Assert.Throws<InvalidStateTransitionException>(() => Machine.Reset());
+        Assert.That(Machine.State, Is.EqualTo(EquipmentState.Alarm));
+        Assert.That(Machine.CurrentRecipe, Is.SameAs(recipe));
+        Assert.That(Rejections, Is.EqualTo(new[] { (EquipmentState.Alarm, Trigger.Reset) }));
+
+        AcknowledgeAndClear(AlarmCode.OverTemperature);
+        Machine.Reset();
+        Assert.That(Machine.State, Is.EqualTo(EquipmentState.Idle));
+    }
 }
