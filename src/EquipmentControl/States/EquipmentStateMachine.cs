@@ -17,7 +17,7 @@ public sealed class EquipmentStateMachine
         [(EquipmentState.Processing, Trigger.Pause)] = EquipmentState.Paused,
         [(EquipmentState.Paused, Trigger.Resume)] = EquipmentState.Processing,
         [(EquipmentState.Processing, Trigger.Complete)] = EquipmentState.Idle,
-        [(EquipmentState.Processing, Trigger.Abort)] = EquipmentState.Ready,
+        [(EquipmentState.Processing, Trigger.Abort)] = EquipmentState.Idle,
         [(EquipmentState.Alarm, Trigger.Reset)] = EquipmentState.Idle,
         [(EquipmentState.Idle, Trigger.EnterMaintenance)] = EquipmentState.Maintenance,
         [(EquipmentState.Maintenance, Trigger.ExitMaintenance)] = EquipmentState.Idle,
@@ -96,6 +96,7 @@ public sealed class EquipmentStateMachine
     {
         Move(Trigger.Abort);
         _timerRunning = false;
+        CurrentRecipe = null;
     }
 
     public void Reset()
