@@ -21,7 +21,7 @@ public sealed partial class RecipeValidator
         if (!InRange(recipe.Pressure, RecipeLimits.PressureMin, RecipeLimits.PressureMax))
             errors.Add(ValidationError.PressureOutOfRange);
 
-        if (recipe.GasFlow > RecipeLimits.GasFlowMax || double.IsNaN(recipe.GasFlow))
+        if (!InRange(recipe.GasFlow, RecipeLimits.GasFlowMin, RecipeLimits.GasFlowMax))
             errors.Add(ValidationError.GasFlowOutOfRange);
 
         if (!InRange(recipe.RfPower, RecipeLimits.RfPowerMin, RecipeLimits.RfPowerMax))
