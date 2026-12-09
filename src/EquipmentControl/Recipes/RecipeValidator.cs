@@ -44,7 +44,7 @@ public sealed partial class RecipeValidator
             return;
         }
 
-        if (name.Length > RecipeLimits.NameMaxLength + 1)
+        if (name.Length > RecipeLimits.NameMaxLength)
             errors.Add(ValidationError.NameTooLong);
 
         if (!NamePattern().IsMatch(name))
