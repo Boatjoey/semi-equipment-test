@@ -15,8 +15,7 @@ public sealed partial class RecipeValidator
 
         ValidateName(recipe.Name, errors);
 
-        if (recipe.Temperature < RecipeLimits.TemperatureMin || recipe.Temperature >= RecipeLimits.TemperatureMax
-            || double.IsNaN(recipe.Temperature))
+        if (!InRange(recipe.Temperature, RecipeLimits.TemperatureMin, RecipeLimits.TemperatureMax))
             errors.Add(ValidationError.TemperatureOutOfRange);
 
         if (!InRange(recipe.Pressure, RecipeLimits.PressureMin, RecipeLimits.PressureMax))
